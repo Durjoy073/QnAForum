@@ -1,0 +1,187 @@
+@model QuestionDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <a asp-controller="Home" asp-action="Index" class="text-decoration-none">&larr; Back to questions</a>
+    @if (Model.CurrentUserForumUserId == Model.AuthorUserId)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@Model.QuestionId">Edit</a>
+            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@Model.QuestionId">Delete</a>
+        </div>
+    }
+</div>
+
+@if (TempData["AnswerError"] != null)
+{
+    <div class="alert alert-warning">@TempData["AnswerError"]</div>
+}
+@if (TempData["CommentError"] != null)
+{
+    <div class="alert alert-warning">@TempData["CommentError"]</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body d-flex">
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <div class="d-flex flex-column align-items-center me-3">
+                <form asp-controller="Vote" asp-action="Question" method="post" class="mb-0">
+                    <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                    <input type="hidden" name="up" value="true" />
+                    <input type="hidden" name="returnQuestionId" value="@Model.QuestionId" />
+                    <button type="submit" class="btn btn-link p-0 text-secondary" title="Upvote">▲</button>
+                </form>
+                <span class="fw-semibold">@Model.QuestionScore</span>
+                <form asp-controller="Vote" asp-action="Question" method="post" class="mb-0">
+                    <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                    <input type="hidden" name="up" value="false" />
+                    <input type="hidden" name="returnQuestionId" value="@Model.QuestionId" />
+                    <button type="submit" class="btn btn-link p-0 text-secondary" title="Downvote">▼</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column align-items-center me-3 text-muted">
+                <span>▲</span>
+                <span class="fw-semibold">@Model.QuestionScore</span>
+                <span>▼</span>
+            </div>
+        }
+        <div class="flex-grow-1">
+            <h1 class="card-title h3">@Model.Title</h1>
+            <p class="text-muted small mb-2">
+                Asked @Model.CreatedAt.ToString("dd MMM yyyy 'at' HH:mm")
+                @if (Model.UpdatedAt != null)
+                {
+                    <span>· updated @Model.UpdatedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                }
+                &middot; @Model.ViewCount views &middot; in @Model.CategoryName
+                @if (Model.TagNames.Any())
+                {
+                    <span> &middot; @string.Join(", ", Model.TagNames)</span>
+                }
+            </p>
+            <p class="mb-0">@Model.Description</p>
+            <p class="text-muted small mt-2 mb-0">By @Model.AuthorName</p>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3">@Model.Answers.Count Answer(s)</h5>
+
+@if (Model.Answers.Any())
+{
+    @foreach (var answer in Model.Answers)
+    {
+        <div class="card mb-3 @(answer.IsAccepted ? "border-success" : "")">
+            <div class="card-body d-flex">
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <div class="d-flex flex-column align-items-center me-3">
+                        <form asp-controller="Vote" asp-action="Answer" method="post" class="mb-0">
+                            <input type="hidden" name="answerId" value="@answer.AnswerId" />
+                            <input type="hidden" name="up" value="true" />
+                            <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                            <button type="submit" class="btn btn-link p-0 text-secondary" title="Upvote">▲</button>
+                        </form>
+                        <span class="fw-semibold">@answer.Score</span>
+                        <form asp-controller="Vote" asp-action="Answer" method="post" class="mb-0">
+                            <input type="hidden" name="answerId" value="@answer.AnswerId" />
+                            <input type="hidden" name="up" value="false" />
+                            <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                            <button type="submit" class="btn btn-link p-0 text-secondary" title="Downvote">▼</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column align-items-center me-3 text-muted">
+                        <span>▲</span>
+                        <span class="fw-semibold">@answer.Score</span>
+                        <span>▼</span>
+                    </div>
+                }
+                <div class="flex-grow-1">
+                    @if (answer.IsAccepted)
+                    {
+                        <div class="badge bg-success mb-2">Accepted</div>
+                    }
+                    <p class="mb-0">@answer.Content</p>
+                    <p class="text-muted small mt-2 mb-1">
+                        @answer.AuthorName &middot; @answer.CreatedAt.ToString("dd MMM yyyy HH:mm")
+                        @if (answer.UpdatedAt != null)
+                        {
+                            <span>· edited @answer.UpdatedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                        }
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                        @if (Model.CurrentUserForumUserId == Model.AuthorUserId)
+                        {
+                            <form asp-action="AcceptAnswer" method="post" class="d-inline">
+                                <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                                <input type="hidden" name="answerId" value="@answer.AnswerId" />
+                                <button type="submit" class="btn btn-sm btn-outline-success">Accept</button>
+                            </form>
+                        }
+                        @if (Model.CurrentUserForumUserId == answer.AuthorUserId)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Answer" asp-action="Edit" asp-route-id="@answer.AnswerId">Edit answer</a>
+                            <form asp-controller="Answer" asp-action="Delete" method="post" class="d-inline">
+                                <input type="hidden" name="answerId" value="@answer.AnswerId" />
+                                <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this answer?');">Delete answer</button>
+                            </form>
+                        }
+                    </div>
+
+                    <div class="mt-2">
+                        <h6 class="small text-muted mb-2">Comments</h6>
+                        <partial name="_CommentNodes" model="new CommentThreadModel { QuestionId = Model.QuestionId, AnswerId = answer.AnswerId, CurrentUserForumUserId = Model.CurrentUserForumUserId, Comments = answer.Comments }" />
+
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <form asp-controller="Comment" asp-action="Add" method="post" class="mt-2">
+                                <input type="hidden" name="AnswerId" value="@answer.AnswerId" />
+                                <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
+                                <textarea name="Content" class="form-control form-control-sm" rows="2" placeholder="Add a comment..."></textarea>
+                                <button type="submit" class="btn btn-sm btn-primary mt-1">Comment</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p class="text-muted">No answers yet. Be the first to answer!</p>
+}
+
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <div class="card mt-4">
+        <div class="card-header">
+            <h6 class="mb-0">Your Answer</h6>
+        </div>
+        <div class="card-body">
+            <form asp-action="AddAnswer" method="post">
+                <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
+                <div class="mb-3">
+                    <textarea name="Content" class="form-control" rows="4" placeholder="Write your answer..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Answer</button>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4">
+        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Log in</a> to post an answer, comment, or vote.
+    </div>
+}

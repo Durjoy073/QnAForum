@@ -1,0 +1,14 @@
+@model QuestionDeleteViewModel
+
+@{
+    ViewData["Title"] = "Delete Question";
+}
+
+<h2>Delete question?</h2>
+<p class="text-muted">This will remove the question, all answers, comments, and related votes.</p>
+
+<form asp-controller="Question" asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" name="questionId" value="@Model.QuestionId" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.QuestionId">Cancel</a>
+</form>

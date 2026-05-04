@@ -1,0 +1,35 @@
+@model CommentThreadModel
+
+@foreach (var c in Model.Comments)
+{
+    <div class="ms-2 border-start ps-2 mb-2">
+        <div class="small text-muted">
+            @c.AuthorName · @c.CreatedAt.ToString("dd MMM yyyy HH:mm")
+            @if (c.UpdatedAt != null)
+            {
+                <span>(edited)</span>
+            }
+        </div>
+        <div class="small mb-1">@c.Content</div>
+        @if (Model.CurrentUserForumUserId == c.AuthorUserId)
+        {
+            <a class="small" asp-controller="Comment" asp-action="Edit" asp-route-id="@c.CommentId">Edit</a>
+            <form asp-controller="Comment" asp-action="Delete" method="post" class="d-inline">
+                <input type="hidden" name="commentId" value="@c.CommentId" />
+                <input type="hidden" name="questionId" value="@Model.QuestionId" />
+                <button type="submit" class="btn btn-link btn-sm text-danger p-0 align-baseline">Delete</button>
+            </form>
+        }
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <form asp-controller="Comment" asp-action="Add" method="post" class="mt-2">
+                <input type="hidden" name="AnswerId" value="@Model.AnswerId" />
+                <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
+                <input type="hidden" name="ParentCommentId" value="@c.CommentId" />
+                <input name="Content" class="form-control form-control-sm" placeholder="Reply..." />
+                <button type="submit" class="btn btn-sm btn-outline-secondary mt-1">Reply</button>
+            </form>
+        }
+        <partial name="_CommentNodes" model="new CommentThreadModel { QuestionId = Model.QuestionId, AnswerId = Model.AnswerId, CurrentUserForumUserId = Model.CurrentUserForumUserId, Comments = c.Replies }" />
+    </div>
+}

@@ -1,0 +1,25 @@
+@model CommentEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Comment";
+}
+
+<h2>Edit Comment</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="CommentId" />
+    <input type="hidden" asp-for="AnswerId" />
+    <input type="hidden" asp-for="QuestionId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label"></label>
+        <textarea asp-for="Content" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-outline-secondary" asp-controller="Question" asp-action="Details" asp-route-id="@Model.QuestionId">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
